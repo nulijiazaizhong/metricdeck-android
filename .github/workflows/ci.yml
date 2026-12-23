@@ -44,7 +44,10 @@ jobs:
         run: |
           tools="$ANDROID_HOME/build-tools/36.0.0"
           apk=app/build/outputs/apk/release/app-release-unsigned.apk
-          "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --out smoke.apk "$apk"
+          key="$RUNNER_TEMP/smoke.p12"
+          trap 'rm -f "$key"' EXIT
+          keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass android -alias smoke -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=MetricDeck CI'
+          "$tools/apksigner" sign --ks "$key" --ks-pass pass:android --out smoke.apk "$apk"
           "$tools/apksigner" verify smoke.apk
           "$tools/aapt" dump badging smoke.apk > manifest.txt
           id=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" manifest.txt)

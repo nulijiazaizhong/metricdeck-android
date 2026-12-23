@@ -1,0 +1,62 @@
+name: Android CI
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'
+      - run: bash gradlew :app:testDebugUnitTest :app:lintDebug :app:lintRelease :app:assembleDebug :app:assembleRelease
+      - name: Require executed tests
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          suites = [ET.parse(f).getroot() for f in Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml')]
+          assert sum(int(s.get('tests')) - int(s.get('skipped', 0)) for s in suites) > 0
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks
+          path: app/build/reports/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+      - name: Test-sign a disposable copy of Release
+        run: |
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android --out smoke.apk "$apk"
+          "$tools/apksigner" verify smoke.apk
+          "$tools/aapt" dump badging smoke.apk > manifest.txt
+          id=$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" manifest.txt)
+          [[ $id =~ ^[a-zA-Z][a-zA-Z0-9_.]+$ ]]
+          echo "APP_ID=$id" >> "$GITHUB_ENV"
+      - name: Enable emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          arch: x86_64
+          script: |
+            adb install smoke.apk
+            adb shell am start -W -n "$APP_ID/com.example.grafana_native.MainActivity" | grep 'Status: ok'
+            sleep 5
+            adb shell dumpsys activity activities | grep 'ResumedActivity' | grep -F "$APP_ID/"
+            adb shell pidof "$APP_ID"

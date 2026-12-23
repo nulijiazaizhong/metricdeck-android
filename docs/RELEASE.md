@@ -12,7 +12,8 @@
 
 - 更新 `app/build.gradle.kts` 中的 `versionCode`、`versionName` 和变更记录。核对上个版本及环境变量。以新检出目录执行 [构建](../README.md#windows-构建)，核查目标版本实例、六类基础面板、时间和变量、断网恢复、手机和平板实测记录及截图。记录未完成项。
 - [CI](../.github/workflows/ci.yml) 在分支和 PR 执行单测、两种构建和 Lint，并用运行器临时 Debug 证书签署 Release 副本，在 Android 12 检查启动后前台页面和进程。到 **Actions → Android CI → 对应运行 → Artifacts** 查看 `checks` 和 `unsigned-release`。未签名 APK 仅用于后续签名。
-- 获得发布授权后，从审核通过的提交创建与 `versionName` 一致的受保护标签，如版本 `1.0` 对应 `v1.0`。[发布工作流](../.github/workflows/release.yml) 重新运行 CI，审批人核对提交、版本、签名身份和发布范围后批准 `production`。签名步骤读取环境密钥，检查证书指纹。API 31 模拟器安装并验证前台 Activity 和进程，复核校验和后自动创建 GitHub Release。任何步骤失败先查看该步日志，禁止移动已发布标签。
+- `v0.1.0` 首发采用本地签名。对 CI 通过的同一提交构建 Release，用专用证书执行 `apksigner sign`，验证签名、版本、对齐和 Android 12 冷启动。对最终 APK 生成 SHA-256，在 GitHub Releases 选择对应标签，附上 `release.apk`、`SHA256SUMS` 和 `signature.txt`。保管好密钥库和密码，后续配置自动发布时沿用同一证书。
+- 配置好受保护的自动发布环境后，从获准发布的提交创建与 `versionName` 一致的受保护标签，如版本 `0.2.0` 对应 `v0.2.0`。[发布工作流](../.github/workflows/release.yml) 重新运行 CI，审批人核对提交、版本、签名身份和发布范围后批准 `production`。签名步骤读取环境密钥，检查证书指纹。API 31 模拟器安装并验证前台 Activity 和进程，复核校验和后自动创建 GitHub Release。任何步骤失败先查看该步日志，禁止移动已发布标签。
 
 ## 安装前核验
 

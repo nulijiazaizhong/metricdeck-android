@@ -2,7 +2,7 @@
 
 Android 原生看板客户端
 
-面向自建 Grafana® OSS 实例的独立、非官方只读客户端。用 Kotlin 和 Jetpack Compose 在手机和平板上绘制看板。当前处于发布准备阶段。
+面向自建 Grafana® OSS 实例的独立、非官方只读客户端。用 Kotlin 和 Jetpack Compose 在手机和平板上绘制看板。支持 Android 12.0 及以上版本。
 
 ![固定测试看板的浅色和深色界面](docs/images/dashboard.png)
 
@@ -10,7 +10,7 @@ Android 12 模拟器实拍，使用固定变量测试看板，已裁去实例信
 
 ## 使用
 
-需要 Android 12.0（API 31）或更高版本。开发者可按下文构建安装。正式发布后从仓库 Releases 取 `release.apk`、`SHA256SUMS` 和 `signature.txt`，按[发布说明](docs/RELEASE.md)核验来源和签名，再在手机文件管理器中打开 APK 安装。
+需要 Android 12.0（API 31）或更高版本。开发者可按下文构建安装。从 [GitHub Releases](https://github.com/nulijiazaizhong/metricdeck-android/releases/latest) 下载 `release.apk`、`SHA256SUMS` 和 `signature.txt`，按[发布说明](docs/RELEASE.md)核验来源和签名，再在手机文件管理器中打开 APK 安装。
 
 1. 在 Grafana 管理界面创建专用 Service Account，从 Viewer 角色开始。仅授予目标组织、文件夹和看板的读取权限，以及所需数据源的读取、查询权限。按需设置令牌有效期。精确的最小权限组合仍需按部署验证。
 2. 在应用里点「添加实例」，输入名称、HTTPS 实例根地址（保留反向代理子路径）和令牌，点「测试并保存」。令牌由 Android Keystore 保护的密钥加密后保存在本机。只在应用中输入令牌。

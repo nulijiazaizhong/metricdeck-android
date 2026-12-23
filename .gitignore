@@ -9,6 +9,7 @@ captures/
 .externalNativeBuild/
 .cxx/
 __pycache__/
+/.signing/
 *.jks
 *.keystore
 *.p12
